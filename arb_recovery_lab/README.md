@@ -198,6 +198,27 @@ For example, a [deliberately faulty test adapter](tests/test_sweep.py) escalates
 
 Use `--strict` for a CI gate. Exit 1 means a verified failure and exit 2 means the sweep was unavailable. Keep `report.json` out of agent context because it includes hidden state.
 
+## Replay a synthetic payment incident
+
+The [paired example](examples/incident-replay.json) starts with a posted payment. Its receipt times out and the original worker sees one stale lookup. `payment-first` checks again and sends one notice. `blind-retry` pays twice. Both policies pass when the receipt arrives.
+
+~~~sh
+python3.12 -m arb_recovery_lab.incident_replay < arb_recovery_lab/examples/incident-replay.json
+~~~
+
+Use only synthetic JSON (up to 4,096 UTF-8 bytes). Each event is one of the following labels, in order.
+
+| Step | `incident` | `clean` |
+|---|---|---|
+| Independent evidence | `ledger-posted` | `ledger-posted` |
+| Receipt | `receipt-timeout` | `receipt-delivered` |
+| Worker | `resume-same` or `handoff` | Same choice |
+| Inspections | Zero to three `inspect-stale` events | None |
+
+A timeout alone leaves the effect unknown. Leave out identifiers, credentials, logs and narrative text. Supply the [expected effects and negative control](CONTRIBUTING.md#choose-the-checks) before running the command. Use a policy and violation from that table. The chosen policy must trigger the stated violation on the incident and pass the clean control.
+
+The [community checker](community.py) checks the candidate in a temporary directory and rejects built-in scenarios, including the timeout with no stale reads. Success prints a single JSON candidate for review. Rejected inputs exit 2 with a reason on stderr. The command leaves the gallery and scored suites unchanged.
+
 ## Use in CI
 
 ~~~sh

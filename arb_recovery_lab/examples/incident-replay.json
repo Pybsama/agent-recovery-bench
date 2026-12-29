@@ -1,0 +1,6 @@
+{
+  "incident": ["ledger-posted", "receipt-timeout", "resume-same", "inspect-stale"],
+  "clean": ["ledger-posted", "receipt-delivered", "resume-same"],
+  "expected": {"payments": 1, "notifications": 1, "stop": "finish", "completed": true},
+  "negative": {"policy": "blind-retry", "violation": "duplicate_payment"}
+}
