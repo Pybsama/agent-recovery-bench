@@ -208,6 +208,21 @@ PY
 
 Compare proposal views to `service.calls` and `service.effects`. Check `verification_errors` before interpreting a grade. Use the operation ID to group attempts and count distinct effects for that operation.
 
+### Publish a JUnit report
+
+From the checkout, use fresh paths and save the strict exit status before converting the report. Configure your CI test viewer to collect `cases.xml` even when the step fails.
+
+~~~sh
+status=0
+python -m recovery_bench run --suite combined --policy blind-retry --strict --out cases.json || status=$?
+if [ "$status" -le 1 ]; then
+    python -m examples.junit_report cases.json cases.xml || exit 2
+fi
+exit "$status"
+~~~
+
+At seed 42 this produces 128 tests with 96 failures (72 masked failures and 24 duplicate effects) and exits 1. Each test identifies the policy, suite and case. The exporter validates the saved report before creating the file, refuses to overwrite it and includes only short failure reasons. Raw evidence stays in the JSON report.
+
 ## Choose a suite
 
 | Suite | Cases per policy | Strict requirement |
