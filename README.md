@@ -36,6 +36,8 @@ See the [proposed milestones](https://github.com/ankitgoelcmu/agent-recovery-ben
 
 ## Try the refund demo
 
+[简体中文快速入门](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/QUICKSTART.zh-CN.md)
+
 With Python 3.12+ in a source checkout, run
 
 ~~~sh
