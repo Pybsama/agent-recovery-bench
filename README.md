@@ -171,6 +171,20 @@ PY
 
 Compare proposal views to `service.calls` and `service.effects`. Check `verification_errors` before interpreting a grade. Use the operation ID to group attempts and count distinct effects for that operation.
 
+### Check for policy regressions
+
+From the checkout, compare two policies or two revisions of a custom policy using fresh report paths.
+
+~~~sh
+python -m recovery_bench run --workflow refund --suite blackout --policy reference --out base.json
+python -m recovery_bench run --workflow refund --suite blackout --policy blind-retry --out candidate.json
+python -m examples.policy_diff base.json candidate.json
+~~~
+
+The last command exits 1. Four cases regress when confirmation is withheld and four still pass. Reverse the paths to see four improvements and exit 0. Comparing the candidate to itself also exits 0 because all four failures were already present.
+
+The command validates both single-policy simulator reports offline and pairs cases by ID. Versions, seed, manifest and case sets must match. Invalid or incomparable inputs exit 2 without printing a comparison. The JSON output lists case IDs by suite and strict outcome. No adapter runs. Use `arb compare` for parity checks on the same policy.
+
 ### Publish a JUnit report
 
 From the checkout, use fresh paths and save the strict exit status before converting the report. Configure your CI test viewer to collect `cases.xml` even when the step fails.
